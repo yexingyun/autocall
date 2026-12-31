@@ -1,0 +1,53 @@
+services:
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: autocall
+      POSTGRES_USER: autocall
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env.local}
+    volumes:
+      - local_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autocall -d autocall"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../license-server
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: local-demo
+      DATABASE_URL: jdbc:postgresql://database:5432/autocall
+      DATABASE_USERNAME: autocall
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env.local}
+      LICENSE_KEY_PEPPER: ${LICENSE_KEY_PEPPER:?Set LICENSE_KEY_PEPPER in .env.local}
+      INITIAL_ADMIN_USERNAME: ${INITIAL_ADMIN_USERNAME:-admin}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-admin}
+      ALLOWED_ORIGIN: http://127.0.0.1:5173
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  admin-web:
+    build:
+      context: ../admin-web
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:80"
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - admin-web
+      - api
+
+volumes:
+  local_postgres_data:

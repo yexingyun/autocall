@@ -1,0 +1,8 @@
+.gradle/
+**/.gradle/
+**/build/
+admin-web/node_modules/
+admin-web/dist/
+deployment/.env
+deployment/.env.local
+*.log

@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: autocall-license-server
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/autocall}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+app:
+  allowed-origin: ${ALLOWED_ORIGIN:http://localhost:5173}
+  license-key-pepper: ${LICENSE_KEY_PEPPER}
+  initial-admin-username: ${INITIAL_ADMIN_USERNAME:}
+  initial-admin-password: ${INITIAL_ADMIN_PASSWORD:}
+  session-duration: PT12H
+  user-session-duration: P30D
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
